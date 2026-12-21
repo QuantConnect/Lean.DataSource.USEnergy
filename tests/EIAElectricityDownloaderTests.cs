@@ -121,6 +121,7 @@ namespace QuantConnect.DataLibrary.Tests
             var attempts = 0;
             var handler = new StubHandler((request, cancellationToken) =>
             {
+                Assert.AreEqual("HttpClient/10.0", request.Headers.UserAgent.ToString());
                 if (++attempts == 1)
                 {
                     return firstAttempt(request, cancellationToken);
