@@ -20,6 +20,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v2
 
+      - name: Run Processing Notebook Tests
+        run: python tests/test_process.py
+
       - name: Run build and tests
         run: |
           # BuildDataSource
