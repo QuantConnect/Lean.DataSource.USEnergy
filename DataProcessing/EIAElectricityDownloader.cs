@@ -115,6 +115,9 @@ namespace QuantConnect.DataProcessing
             _processedDataDirectory = processedDataDirectory;
             _apiKey = apiKey;
             _httpClient = httpClient;
+            // EIA's CDN answers 403 to requests without a User-Agent, which HttpClient doesn't send by
+            // default, and to some others, such as a browser's or System.Net.Http/10.0. It accepts this one.
+            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("HttpClient/10.0");
         }
 
         /// <summary>Runs the download/convert. Returns true on success.</summary>
