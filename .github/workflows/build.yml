@@ -18,7 +18,7 @@ jobs:
         options: --cpus 12 --memory 12g
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Run Processing Notebook Tests
         run: python tests/test_process.py
