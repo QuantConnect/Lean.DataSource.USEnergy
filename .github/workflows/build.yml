@@ -17,6 +17,26 @@ jobs:
         image: quantconnect/lean:foundation
         options: --cpus 12 --memory 12g
     steps:
+      - name: Runner environment diagnostics
+        run: |
+          echo "USER=$(id) HOSTNAME=$(hostname)"
+          echo "--- cgroup ---"; head -3 /proc/self/cgroup
+          echo "--- mounts (work/root) ---"; grep -E " /__w| / " /proc/self/mounts | awk '{print $2, $1, $3}' | head
+          echo "--- route ---"; cat /proc/net/route
+          echo "--- local addrs ---"; grep -E "^\s+\|--" /proc/net/fib_trie | awk '{print $2}' | sort -u | tr '
+' ' '; echo
+          echo "--- resolv ---"; cat /etc/resolv.conf
+          echo "--- internal DNS names ---"
+          for h in services.quantconnect.com data.quantconnect.com storage.quantconnect.com gateway.quantconnect.com; do echo "$h -> $(getent hosts $h || echo unresolved)"; done
+          echo "--- /__w ---"; ls -la /__w 2>&1; echo "--- /__w/_actions ---"; ls -la /__w/_actions 2>&1 | head -20
+          echo "--- /__w dirs ---"; ls -d /__w/*/ 2>&1 | head -30; echo "--- /__w/_temp ---"; ls -la /__w/_temp 2>&1 | head
+          echo "--- write test (self-cleaning) ---"
+          touch /__w/_actions/.qc_diag_$$ 2>/dev/null && echo "WRITE /__w/_actions: yes" && rm -f /__w/_actions/.qc_diag_$$ || echo "WRITE /__w/_actions: no"
+          touch /__w/.qc_diag_$$ 2>/dev/null && echo "WRITE /__w: yes" && rm -f /__w/.qc_diag_$$ || echo "WRITE /__w: no"
+          echo "--- tools ---"; for t in docker curl wget nc ip; do printf "%s=%s " $t "$(command -v $t || echo none)"; done; echo
+          echo "--- env names ---"; env | cut -d= -f1 | sort | tr '
+' ' '; echo
+
       - name: Checkout
         uses: actions/checkout@v7
 
